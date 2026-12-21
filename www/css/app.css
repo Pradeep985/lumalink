@@ -20,6 +20,7 @@
   --shadow-btn: 0 4px 0 rgba(36, 31, 26, 0.16), 0 8px 16px rgba(36, 31, 26, 0.10);
   --shadow-accent: 0 4px 0 #94371E, 0 10px 22px rgba(201, 83, 50, 0.28);
   --radius: 20px;
+  --native-banner-h: 0px;
 }
 
 * {
@@ -57,11 +58,13 @@ body.native-ads-active .ad-banner-slot {
 .app-shell {
   width: 100%;
   max-width: 460px;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px) + var(--native-banner-h, 0px)) calc(12px + env(safe-area-inset-left, 0px));
   position: relative;
 }
 
@@ -73,6 +76,7 @@ body.native-ads-active .ad-banner-slot {
   gap: 8px;
   padding: 2px 0 9px;
   min-height: 46px;
+  flex-shrink: 0;
 }
 
 .topbar-left {
@@ -529,7 +533,8 @@ body.native-ads-active .ad-banner-slot {
 .board-card {
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-height: 416px;
+  max-height: min(416px, calc(100dvh - 300px - var(--native-banner-h, 0px)));
+  max-width: min(100%, 416px, calc(100dvh - 300px - var(--native-banner-h, 0px)));
   background: var(--surface);
   border: 1.5px solid var(--cell-border);
   border-radius: 24px;
@@ -587,6 +592,7 @@ body.native-ads-active .ad-banner-slot {
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   margin: 7px 0 6px;
+  flex-shrink: 0;
 }
 
 .ctrl-btn {
@@ -915,6 +921,7 @@ body.native-ads-active .ad-banner-slot {
   gap: 8px;
   font-size: 11px;
   color: var(--ink-muted);
+  flex-shrink: 0;
 }
 
 .ad-tag {
@@ -949,6 +956,9 @@ body.native-ads-active .ad-banner-slot {
   border-radius: 18px;
   padding: 5px;
   box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
 }
 
 .nav-btn {
@@ -1026,7 +1036,7 @@ body.native-ads-active .ad-banner-slot {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
+  padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px) + var(--native-banner-h, 0px)) calc(18px + env(safe-area-inset-left, 0px));
   z-index: 70;
 }
 

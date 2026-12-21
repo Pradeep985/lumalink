@@ -2,6 +2,7 @@ import {
   AdMob,
   BannerAdSize,
   BannerAdPosition,
+  BannerAdPluginEvents,
   AdmobConsentStatus,
   RewardAdPluginEvents
 } from '@capacitor-community/admob';
@@ -42,13 +43,23 @@ export async function initLumaLinkAds() {
     initialized = true;
 
     const bridge = getBridge();
-    const bottomMargin = bridge && typeof bridge.getBottomNavHeight === 'function'
-      ? bridge.getBottomNavHeight()
-      : 76;
+
+    // Dynamically reserve exact space for the native banner so .bottom-nav is NEVER covered
+    await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (size) => {
+      const h = size && typeof size.height === 'number' ? size.height : 0;
+      if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
+        bridge.setNativeBannerHeight(h > 0 ? h : 0);
+      }
+    });
+    await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => {
+      if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
+        bridge.setNativeBannerHeight(0);
+      }
+    });
 
     // Expose native hooks to www/index.html
     window.LumaLinkAds = {
-      setBannerVisible: (visible) => (visible ? showBanner(bottomMargin) : hideBanner()),
+      setBannerVisible: (visible) => (visible ? showBanner() : hideBanner()),
       showRewarded: (hintAmount) => showRewardedHintAd(hintAmount),
       showInterstitial: () => showInterstitialAd(),
       showPrivacyOptions: () => showPrivacyOptionsForm()
@@ -58,32 +69,45 @@ export async function initLumaLinkAds() {
       bridge.setNativeAdsActive(true);
     }
 
-    await showBanner(bottomMargin);
+    await showBanner();
   } catch (err) {
     console.warn('[LumaLinkAds] Init failed (offline or non-native env):', err);
   }
 }
 
-export async function showBanner(bottomMarginPx = 76) {
+export async function showBanner() {
   if (!initialized) return;
+  const bridge = getBridge();
   try {
+    // Anchor banner flush at the very bottom; CSS --native-banner-h pushes .bottom-nav cleanly above it
     await AdMob.showBanner({
       adId: AD_UNITS.banner,
       adSize: BannerAdSize.ADAPTIVE_BANNER,
       position: BannerAdPosition.BOTTOM_CENTER,
-      margin: bottomMarginPx
+      margin: 0
     });
     bannerVisible = true;
+    // Immediate reserve until SizeChanged reports exact adaptive height
+    if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
+      bridge.setNativeBannerHeight(64);
+    }
   } catch (err) {
     console.warn('[LumaLinkAds] showBanner failed:', err);
+    if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
+      bridge.setNativeBannerHeight(0);
+    }
   }
 }
 
 export async function hideBanner() {
   if (!initialized || !bannerVisible) return;
+  const bridge = getBridge();
   try {
     await AdMob.hideBanner();
     bannerVisible = false;
+    if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
+      bridge.setNativeBannerHeight(0);
+    }
   } catch (err) {
     console.warn('[LumaLinkAds] hideBanner failed:', err);
   }
@@ -91,9 +115,13 @@ export async function hideBanner() {
 
 export async function removeBanner() {
   if (!initialized) return;
+  const bridge = getBridge();
   try {
     await AdMob.removeBanner();
     bannerVisible = false;
+    if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
+      bridge.setNativeBannerHeight(0);
+    }
   } catch (err) {
     console.warn('[LumaLinkAds] removeBanner failed:', err);
   }

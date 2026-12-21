@@ -1504,7 +1504,17 @@
       save.hints += add; ENGINE.persistSave(save); syncAllUI();
       showToast(`+${add} Hint${add > 1 ? 's' : ''} earned!`);
     },
-    setNativeAdsActive(active) { document.body.classList.toggle('native-ads-active', !!active); requestAnimationFrame(resizeCanvas); },
+    setNativeAdsActive(active) {
+      document.body.classList.toggle('native-ads-active', !!active);
+      if (!active) document.documentElement.style.setProperty('--native-banner-h', '0px');
+      requestAnimationFrame(resizeCanvas);
+    },
+    setNativeBannerHeight(heightDp) {
+      const h = Math.max(0, Math.ceil(Number(heightDp) || 0));
+      // Extra 6px breathing gap above native banner
+      document.documentElement.style.setProperty('--native-banner-h', h > 0 ? `${h + 6}px` : '0px');
+      requestAnimationFrame(resizeCanvas);
+    },
     getBottomNavHeight() { const nav = document.querySelector('.bottom-nav'); return nav ? Math.ceil(nav.getBoundingClientRect().height + 16) : 76; },
     showToast
   };
