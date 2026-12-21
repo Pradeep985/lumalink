@@ -1,0 +1,18 @@
+{
+  "name": "LumaLink",
+  "short_name": "LumaLink",
+  "description": "Connect matching 3D jewel nodes with glowing conduits and fill 100% of the board.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3ECE0",
+  "theme_color": "#F3ECE0",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
