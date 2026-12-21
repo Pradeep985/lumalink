@@ -2,10 +2,18 @@
   "appId": "com.yourname.lumalink",
   "appName": "LumaLink",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "android": {
-    "allowMixedContent": false,
     "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "backgroundColor": "#F3ECE0"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 900,
+      "launchAutoHide": true,
+      "backgroundColor": "#F3ECE0",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    }
   }
 }

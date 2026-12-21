@@ -3,7 +3,6 @@ import {
   BannerAdSize,
   BannerAdPosition,
   AdmobConsentStatus,
-  PrivacyOptionsRequirementStatus,
   RewardAdPluginEvents
 } from '@capacitor-community/admob';
 
@@ -148,7 +147,7 @@ export async function showPrivacyOptionsForm() {
   const bridge = getBridge();
   try {
     const info = await AdMob.requestConsentInfo();
-    if (info.privacyOptionsRequirementStatus === PrivacyOptionsRequirementStatus.REQUIRED) {
+    if (info.privacyOptionsRequirementStatus === 'REQUIRED') {
       await AdMob.showPrivacyOptionsForm();
     } else if (bridge) {
       bridge.showToast('No privacy changes required for your region.');
