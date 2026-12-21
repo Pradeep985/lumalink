@@ -87,9 +87,9 @@ export async function showBanner() {
       margin: 0
     });
     bannerVisible = true;
-    // Immediate reserve until SizeChanged reports exact adaptive height
+    // Immediate safe reserve (standard 60dp adaptive banner) until SizeChanged reports exact height
     if (bridge && typeof bridge.setNativeBannerHeight === 'function') {
-      bridge.setNativeBannerHeight(64);
+      bridge.setNativeBannerHeight(60);
     }
   } catch (err) {
     console.warn('[LumaLinkAds] showBanner failed:', err);

@@ -28,43 +28,38 @@
       </div>
     </header>
 
-    <!-- HOME VIEW -->
+    <!-- HOME VIEW (Zero-Scroll Single Screen Hub) -->
     <section class="view active" id="view-home">
-      <div class="scroll-area">
-        <div class="hero-card">
-          <span class="hero-badge" id="heroDailyBadge">✦ Daily Challenge</span>
-          <h1 class="hero-title">Illuminate Every Tile</h1>
-          <p class="hero-desc">5 Chapters, 100+ escalating stages, 40 verified Wall &amp; Bridge Twist Boards, and 60s Time Attack Blitz.</p>
+      <div class="hub-fit">
+        <div class="hero-card compact">
+          <div class="hero-top-row">
+            <span class="hero-badge" id="heroDailyBadge">✦ Daily Challenge</span>
+            <span class="hero-stage-tag" id="heroStageTag">Ch 1 · 5×5</span>
+          </div>
+          <h1 class="hero-title" id="resumeCardTitle">Continue Stage 1</h1>
+          <p class="hero-desc" id="resumeCardSub">Best Stage 1 · Connect &amp; fill 100% of every tile</p>
           <div class="hero-cta-row">
-            <button class="hero-btn" id="homeDailyBtn">▶ Play Today's Daily</button>
-            <button class="hero-btn ghost" id="homeHowBtn" title="How to Play">?</button>
+            <button class="hero-btn" id="homeResumeBtn">▶ Play</button>
+            <button class="hero-btn ghost" id="homeDailyBtn">📅 Daily</button>
+            <button class="hero-btn ghost icon-only" id="homeHowBtn" title="How to Play" aria-label="How to Play">?</button>
           </div>
         </div>
 
-        <div class="stat-row">
-          <div class="stat-tile"><div class="sv" id="homeSolvedCount">0</div><div class="sl">Solved</div></div>
-          <div class="stat-tile"><div class="sv" id="homeCrownCount">0</div><div class="sl">Crowns</div></div>
-          <div class="stat-tile"><div class="sv" id="homeHintCount">3</div><div class="sl">Hints</div></div>
-          <div class="stat-tile"><div class="sv" id="homeFreezeCount">1</div><div class="sl">Shields</div></div>
-        </div>
-
-        <!-- Star Chest Progress -->
-        <div class="chest-card" id="chestCard">
+        <!-- Slim Star Chest Row -->
+        <div class="chest-card compact" id="chestCard">
           <div class="chest-icon">🧰</div>
           <div class="chest-body">
-            <div class="chest-title" id="chestTitle">Star Chest</div>
-            <div class="chest-sub" id="chestSub">0 / 15 ⭐ to unlock free rewards</div>
+            <div class="chest-head-line">
+              <span class="chest-title" id="chestTitle">Star Chest #1</span>
+              <span class="chest-sub" id="chestSub">0 / 15 ⭐</span>
+            </div>
             <div class="progress-track"><div class="progress-fill" id="chestFill" style="width:0%;"></div></div>
           </div>
           <button class="chip-btn gold hidden" id="claimChestBtn">Claim!</button>
         </div>
 
-        <div class="mode-grid">
-          <button class="mode-card" id="homeResumeBtn">
-            <div class="mode-icon">◈</div>
-            <div class="mode-title" id="resumeCardTitle">Continue Stage 1</div>
-            <div class="mode-sub" id="resumeCardSub">Chapter 1 · Warmup</div>
-          </button>
+        <!-- 2x2 Mode Grid -->
+        <div class="mode-grid hub-grid">
           <button class="mode-card blitz" id="homeBlitzBtn">
             <div class="mode-icon">⚡</div>
             <div class="mode-title">Time Attack</div>
@@ -73,7 +68,12 @@
           <button class="mode-card" id="homeMapBtn">
             <div class="mode-icon">🗺</div>
             <div class="mode-title">Chapter Map</div>
-            <div class="mode-sub">100+ stages &amp; 40 Twists</div>
+            <div class="mode-sub">100+ stages &amp; Bosses</div>
+          </button>
+          <button class="mode-card" id="homeTwistBtn">
+            <div class="mode-icon">✦</div>
+            <div class="mode-title">Twist Pack</div>
+            <div class="mode-sub">40 Walls &amp; Bridges</div>
           </button>
           <button class="mode-card" id="homeShopBtn">
             <div class="mode-icon">🎨</div>
@@ -82,22 +82,24 @@
           </button>
         </div>
 
-        <!-- Daily Quests -->
-        <div class="section-card">
-          <h2 class="section-title">
-            <span>Daily Quests</span>
-            <span style="font-size:11px; color:var(--accent); font-weight:800;" id="questTimerLabel">Resets midnight</span>
-          </h2>
-          <div class="quest-list" id="homeQuestList"></div>
-        </div>
-
-        <!-- Achievements -->
-        <div class="section-card">
-          <h2 class="section-title">
-            <span>Achievements</span>
-            <span style="font-size:11px; color:var(--ink-muted);" id="achSummary">0 unlocked</span>
-          </h2>
-          <div class="badge-row" id="achievementRow"></div>
+        <!-- 1-Row Quick Pills (Quests / Badges / Stats modals — zero scroll!) -->
+        <div class="quick-pills">
+          <button class="quick-pill" id="openQuestsBtn">
+            <span class="qp-dot hidden" id="questReadyDot"></span>
+            <span class="qp-icon">🎯</span>
+            <span class="qp-label">Quests</span>
+            <span class="qp-val" id="homeQuestSummary">0/3</span>
+          </button>
+          <button class="quick-pill" id="openBadgesBtn">
+            <span class="qp-icon">🏆</span>
+            <span class="qp-label">Badges</span>
+            <span class="qp-val" id="homeAchCount">0/8</span>
+          </button>
+          <button class="quick-pill" id="openStatsBtn">
+            <span class="qp-icon">📊</span>
+            <span class="qp-label">Stats</span>
+            <span class="qp-val" id="homeSolvedCount">0</span>
+          </button>
         </div>
       </div>
     </section>
@@ -133,32 +135,33 @@
       </div>
     </main>
 
-    <!-- DAILY VIEW -->
+    <!-- DAILY VIEW (Zero-Scroll Single Screen) -->
     <section class="view" id="view-daily">
-      <div class="scroll-area">
-        <div class="section-card">
+      <div class="hub-fit daily-fit">
+        <div class="section-card compact-card">
           <h2 class="section-title">
             <span id="dailyMonthTitle">Daily Calendar</span>
             <span style="font-size:11px; color:var(--accent); font-weight:800;" id="dailyFreezeStatus">🛡 1 Shield</span>
           </h2>
-          <p class="section-sub" id="dailyMonthSub">Tap any date up to today to solve its deterministic circuit. Missing 1 day uses a Streak Freeze automatically.</p>
+          <p class="section-sub" id="dailyMonthSub" style="margin-bottom:8px;">Tap any date up to today. Missing 1 day uses a Shield automatically.</p>
           <div class="cal-weekdays">
             <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
           </div>
           <div class="cal-grid" id="calendarGrid"></div>
         </div>
 
-        <div class="section-card">
-          <h2 class="section-title"><span>Daily Quests</span></h2>
-          <div class="quest-list" id="dailyQuestList"></div>
-        </div>
-
-        <div class="section-card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <div>
-            <div style="font-size:13px; font-weight:800;">Daily Bonus Reward</div>
-            <div style="font-size:11px; color:var(--ink-muted);">Optional video for +1 Hint</div>
-          </div>
-          <button class="chip-btn" id="dailyBonusAdBtn">🎬 +1 Hint</button>
+        <div class="daily-action-row">
+          <button class="quick-pill" id="dailyQuestsBtn">
+            <span class="qp-dot hidden" id="dailyQuestReadyDot"></span>
+            <span class="qp-icon">🎯</span>
+            <span class="qp-label">Daily Quests</span>
+            <span class="qp-val" id="dailyQuestSummary">0/3</span>
+          </button>
+          <button class="quick-pill accent-pill" id="dailyBonusAdBtn">
+            <span class="qp-icon">🎬</span>
+            <span class="qp-label">Bonus Hint</span>
+            <span class="qp-val">+1 💡</span>
+          </button>
         </div>
       </div>
     </section>
@@ -410,6 +413,40 @@
         <button class="ctrl-btn" id="resetCancelBtn">Cancel</button>
         <button class="ctrl-btn" id="resetConfirmBtn" style="background:var(--danger); color:#fff; border-color:transparent;">Reset</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="questsModal">
+    <div class="modal-box" style="text-align:left;">
+      <h2 class="modal-title" style="text-align:center;">Daily Quests</h2>
+      <p class="modal-desc" style="text-align:center; margin-bottom:10px;">Resets at midnight. Claim rewards as you complete them!</p>
+      <div class="quest-list" id="modalQuestList"></div>
+      <div class="modal-actions" style="margin-top:12px;"><button class="ctrl-btn primary" id="closeQuestsBtn">Done</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="badgesModal">
+    <div class="modal-box">
+      <h2 class="modal-title">Achievements</h2>
+      <p class="modal-desc" id="achSummary">0/8 unlocked</p>
+      <div class="badge-grid" id="achievementRow"></div>
+      <div class="modal-actions" style="margin-top:12px;"><button class="ctrl-btn primary" id="closeBadgesBtn">Close</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal-box">
+      <h2 class="modal-title">Your Stats</h2>
+      <p class="modal-desc" id="statsSubLabel">Campaign &amp; Blitz Progress</p>
+      <div class="stats-grid-modal">
+        <div class="stat-tile"><div class="sv" id="statSolved">0</div><div class="sl">Solved</div></div>
+        <div class="stat-tile"><div class="sv" id="statCrowns">0</div><div class="sl">Crowns</div></div>
+        <div class="stat-tile"><div class="sv" id="homeHintCount">3</div><div class="sl">Hints</div></div>
+        <div class="stat-tile"><div class="sv" id="homeFreezeCount">1</div><div class="sl">Shields</div></div>
+        <div class="stat-tile"><div class="sv" id="statBestStage">1</div><div class="sl">Best Stage</div></div>
+        <div class="stat-tile"><div class="sv" id="statBlitzBest">0</div><div class="sl">Blitz Best</div></div>
+      </div>
+      <div class="modal-actions" style="margin-top:12px;"><button class="ctrl-btn primary" id="closeStatsBtn">Close</button></div>
     </div>
   </div>
 

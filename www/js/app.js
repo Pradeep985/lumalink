@@ -314,14 +314,14 @@
     const prog = save.stars % 15;
     if (ready > 0) {
       card.classList.add('ready');
-      title.textContent = ready > 1 ? `${ready} Star Chests Ready!` : 'Star Chest Ready!';
-      sub.textContent = 'Tap Claim for +2 Hints & bonus rewards';
+      title.textContent = ready > 1 ? `${ready} Chests Ready!` : 'Chest Ready!';
+      sub.textContent = '+2 Hints & bonus';
       fill.style.width = '100%';
       btn.classList.remove('hidden');
     } else {
       card.classList.remove('ready');
       title.textContent = `Star Chest #${save.chestsClaimed + 1}`;
-      sub.textContent = `${prog} / 15 ⭐ to next chest (+2 Hints)`;
+      sub.textContent = `${prog} / 15 ⭐`;
       fill.style.width = `${Math.round((prog / 15) * 100)}%`;
       btn.classList.add('hidden');
     }
@@ -400,6 +400,8 @@
     const list = getAchievements();
     const u = list.filter(a => a.unlocked).length;
     document.getElementById('achSummary').textContent = `${u}/${list.length} unlocked`;
+    const homeAch = document.getElementById('homeAchCount');
+    if (homeAch) homeAch.textContent = `${u}/${list.length}`;
     const row = document.getElementById('achievementRow');
     row.innerHTML = '';
     list.forEach(a => {
@@ -415,18 +417,44 @@
     streakCount.textContent = String(save.streak);
     freezeMini.textContent = save.streakFreezes > 0 ? ` 🛡${save.streakFreezes}` : '';
     hintCount.textContent = String(save.hints);
-    document.getElementById('homeSolvedCount').textContent = String(Object.keys(save.completed).length);
-    document.getElementById('homeCrownCount').textContent = String(Object.keys(save.crowns).length);
+    const solvedTotal = Object.keys(save.completed).length;
+    const crownsTotal = Object.keys(save.crowns).length;
+    document.getElementById('homeSolvedCount').textContent = String(solvedTotal);
+    const statSolved = document.getElementById('statSolved');
+    const statCrowns = document.getElementById('statCrowns');
+    const statBestStage = document.getElementById('statBestStage');
+    const statBlitzBest = document.getElementById('statBlitzBest');
+    if (statSolved) statSolved.textContent = String(solvedTotal);
+    if (statCrowns) statCrowns.textContent = String(crownsTotal);
+    if (statBestStage) statBestStage.textContent = String(save.highestStage);
+    if (statBlitzBest) statBlitzBest.textContent = String(save.timeAttackBest);
     document.getElementById('homeHintCount').textContent = String(save.hints);
     document.getElementById('homeFreezeCount').textContent = String(save.streakFreezes);
     document.getElementById('heroDailyBadge').textContent = `✦ ${TODAY.label}`;
     document.getElementById('dailyFreezeStatus').textContent = `🛡 ${save.streakFreezes} Shield${save.streakFreezes === 1 ? '' : 's'}`;
-    document.getElementById('blitzSub').textContent = save.timeAttackBest > 0 ? `Best: ${save.timeAttackBest} solved · 60s Blitz` : '60s Blitz (+10s / solve)';
+    document.getElementById('blitzSub').textContent = save.timeAttackBest > 0 ? `Best: ${save.timeAttackBest} · 60s Blitz` : '60s Blitz (+10s / solve)';
 
     const stageNum = Math.max(1, save.currentStage || 1);
     const sp = ENGINE.getStageSpec(stageNum);
-    document.getElementById('resumeCardTitle').textContent = `Continue Stage ${stageNum}${sp.isBoss ? ' ★' : ''}`;
-    document.getElementById('resumeCardSub').textContent = `Ch ${sp.chapter} · ${sp.size}×${sp.size} ${sp.tag} · Best #${save.highestStage}`;
+    const heroStageTag = document.getElementById('heroStageTag');
+    if (heroStageTag) heroStageTag.textContent = `Ch ${sp.chapter} · ${sp.size}×${sp.size} ${sp.tag}`;
+    document.getElementById('resumeCardTitle').textContent = `Stage ${stageNum}${sp.isBoss ? ' ★ Boss' : ''}`;
+    document.getElementById('resumeCardSub').textContent = `Best Stage #${save.highestStage} · Connect & fill 100%`;
+
+    // Update quest pill counters & pulsing notification dots
+    const quests = ENGINE.getTodaysQuests(DATA.QUEST_POOL, TODAY.key);
+    const qMetrics = save.dailyQuests.metrics || {};
+    const qClaimed = save.dailyQuests.claimed || [];
+    const qDoneCount = quests.filter(q => (Number(qMetrics[q.metric]) || 0) >= q.target).length;
+    const qHasClaimable = quests.some(q => (Number(qMetrics[q.metric]) || 0) >= q.target && !qClaimed.includes(q.id));
+    const hqs = document.getElementById('homeQuestSummary');
+    const dqs = document.getElementById('dailyQuestSummary');
+    if (hqs) hqs.textContent = `${qDoneCount}/3`;
+    if (dqs) dqs.textContent = `${qDoneCount}/3`;
+    const hDot = document.getElementById('questReadyDot');
+    const dDot = document.getElementById('dailyQuestReadyDot');
+    if (hDot) hDot.classList.toggle('hidden', !qHasClaimable);
+    if (dDot) dDot.classList.toggle('hidden', !qHasClaimable);
 
     document.getElementById('toggleSound').classList.toggle('on', !save.muted);
     document.getElementById('toggleHaptics').classList.toggle('on', save.haptics);
@@ -438,8 +466,7 @@
     adBannerSlot.classList.toggle('hidden', !save.showAds);
 
     renderChests();
-    renderQuestContainer('homeQuestList');
-    renderQuestContainer('dailyQuestList');
+    renderQuestContainer('modalQuestList');
     renderAchievements();
   }
 
@@ -1340,11 +1367,30 @@
   document.getElementById('homeDailyBtn').addEventListener('click', () => { loadDaily(TODAY.day); switchTab('play'); });
   document.getElementById('homeResumeBtn').addEventListener('click', () => { loadStage(save.currentStage || 1, true); switchTab('play'); });
   document.getElementById('homeBlitzBtn').addEventListener('click', startBlitz);
-  document.getElementById('homeMapBtn').addEventListener('click', () => switchTab('levels'));
+  document.getElementById('homeMapBtn').addEventListener('click', () => {
+    switchTab('levels');
+    const mapBtn = document.querySelector('[data-lvl-tab="map"]');
+    if (mapBtn) mapBtn.click();
+  });
+  document.getElementById('homeTwistBtn').addEventListener('click', () => {
+    switchTab('levels');
+    const twBtn = document.querySelector('[data-lvl-tab="twist"]');
+    if (twBtn) twBtn.click();
+  });
   document.getElementById('homeShopBtn').addEventListener('click', () => switchTab('shop'));
   document.getElementById('homeHowBtn').addEventListener('click', () => document.getElementById('howModal').classList.add('open'));
   document.getElementById('closeHowBtn').addEventListener('click', () => document.getElementById('howModal').classList.remove('open'));
   document.getElementById('randomLevelBtn').addEventListener('click', () => { loadRandom(); switchTab('play'); });
+
+  // Quick-access modals (Quests / Badges / Stats)
+  const openQuests = () => { renderQuestContainer('modalQuestList'); document.getElementById('questsModal').classList.add('open'); };
+  document.getElementById('openQuestsBtn').addEventListener('click', openQuests);
+  document.getElementById('dailyQuestsBtn').addEventListener('click', openQuests);
+  document.getElementById('closeQuestsBtn').addEventListener('click', () => document.getElementById('questsModal').classList.remove('open'));
+  document.getElementById('openBadgesBtn').addEventListener('click', () => { renderAchievements(); document.getElementById('badgesModal').classList.add('open'); });
+  document.getElementById('closeBadgesBtn').addEventListener('click', () => document.getElementById('badgesModal').classList.remove('open'));
+  document.getElementById('openStatsBtn').addEventListener('click', () => { syncAllUI(); document.getElementById('statsModal').classList.add('open'); });
+  document.getElementById('closeStatsBtn').addEventListener('click', () => document.getElementById('statsModal').classList.remove('open'));
 
   document.getElementById('blitzQuitBtn').addEventListener('click', () => stopBlitz(true));
   document.getElementById('blitzHomeBtn').addEventListener('click', () => { document.getElementById('blitzEndModal').classList.remove('open'); switchTab('home'); });
@@ -1471,7 +1517,7 @@
 
   // Backdrops, Escape, Visibility & Capacitor Hooks
   function closeTopModalOrDrawer() {
-    for (const id of ['resetConfirmModal', 'analyticsModal', 'chestModal', 'blitzEndModal', 'howModal', 'pauseModal', 'winModal', 'adModal']) {
+    for (const id of ['resetConfirmModal', 'analyticsModal', 'chestModal', 'blitzEndModal', 'questsModal', 'badgesModal', 'statsModal', 'howModal', 'pauseModal', 'winModal', 'adModal']) {
       const el = document.getElementById(id);
       if (el && el.classList.contains('open')) {
         if (id === 'adModal' && adPlaying) return true;
@@ -1484,7 +1530,7 @@
     return false;
   }
 
-  ['pauseModal', 'howModal', 'winModal', 'adModal', 'analyticsModal', 'resetConfirmModal', 'chestModal', 'blitzEndModal'].forEach(id => {
+  ['pauseModal', 'howModal', 'winModal', 'adModal', 'analyticsModal', 'resetConfirmModal', 'chestModal', 'blitzEndModal', 'questsModal', 'badgesModal', 'statsModal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', e => {
       if (e.target !== el || (id === 'adModal' && adPlaying)) return;
@@ -1509,10 +1555,21 @@
       if (!active) document.documentElement.style.setProperty('--native-banner-h', '0px');
       requestAnimationFrame(resizeCanvas);
     },
-    setNativeBannerHeight(heightDp) {
-      const h = Math.max(0, Math.ceil(Number(heightDp) || 0));
-      // Extra 6px breathing gap above native banner
-      document.documentElement.style.setProperty('--native-banner-h', h > 0 ? `${h + 6}px` : '0px');
+    setNativeBannerHeight(rawHeight) {
+      let h = Number(rawHeight) || 0;
+      if (h <= 0) {
+        document.documentElement.style.setProperty('--native-banner-h', '0px');
+        requestAnimationFrame(resizeCanvas);
+        return;
+      }
+      // Some Android WebView/AdMob versions report raw physical pixels instead of dp
+      const dpr = window.devicePixelRatio || 1;
+      if (h > 110 && dpr > 1) {
+        h = h / dpr;
+      }
+      // Adaptive banner height is strictly 50–96dp on phones; clamp so UI can never collapse
+      const clampedDp = Math.max(50, Math.min(96, Math.ceil(h)));
+      document.documentElement.style.setProperty('--native-banner-h', `${clampedDp + 4}px`);
       requestAnimationFrame(resizeCanvas);
     },
     getBottomNavHeight() { const nav = document.querySelector('.bottom-nav'); return nav ? Math.ceil(nav.getBoundingClientRect().height + 16) : 76; },
