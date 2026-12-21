@@ -1,0 +1,3 @@
+<!-- Add inside android/app/src/main/res/values/strings.xml -->
+<!-- Replace with your REAL AdMob App ID right before Production release -->
+<string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
